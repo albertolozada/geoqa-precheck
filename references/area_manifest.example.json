@@ -1,0 +1,12 @@
+{
+  "area_checks": [
+    {
+      "path": "reemplazar_por_archivo.gpkg",
+      "layer": "nombre_de_capa",
+      "expected_ha": 1000.0,
+      "absolute_tolerance_ha": null,
+      "relative_tolerance_pct": null,
+      "source": "EJEMPLO: sustituir por documento, versión, sección y tabla reales"
+    }
+  ]
+}
