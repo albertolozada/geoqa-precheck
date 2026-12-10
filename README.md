@@ -1,5 +1,7 @@
 # geoqa-precheck
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Read-only, reproducible pre-checks of the GIS layers, Excel workbooks and PDF reports delivered for a carbon project. It flags what deserves a closer look and refuses to compare what is not comparable.**
 
 ![GeoQA Precheck run on a synthetic project](demo/demo.gif)
@@ -92,12 +94,9 @@ Outputs: `report.json` (full structure, metrics and issues), `report.md` (readab
 ├── tests/       unit tests with synthetic files
 ├── demo/        script that records the animation above
 ├── SKILL.md     instructions to run it from an AI assistant
-└── CHANGELOG.md
+├── CHANGELOG.md
+└── LICENSE
 ```
-
-## Related work
-
-General patterns for data inspection and validation were adapted from the public repository [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins). The code and its rules are an independent implementation.
 
 ## Resumen en español
 
@@ -111,3 +110,7 @@ Portfolio: [albertolozada.github.io](https://albertolozada.github.io) · [Linked
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md). Current version: 0.1.22.
+
+## Licence
+
+Code under the [MIT License](LICENSE).
