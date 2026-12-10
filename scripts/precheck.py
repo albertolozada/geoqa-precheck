@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GeoQA Precheck v0.1.21: read-only technical diagnostics, never audit determinations."""
+"""GeoQA Precheck v0.1.22: read-only technical diagnostics, never audit determinations."""
 from __future__ import annotations
 
 import argparse
@@ -502,7 +502,7 @@ def inspect_raster(path, opts, issues, record):
 
 def render_markdown(report):
     lines = [
-        "# GeoQA Precheck — informe técnico", "",
+        "# GeoQA Precheck: informe técnico", "",
         f"**Fecha UTC:** {report['run_utc']}",
         f"**Estado:** {report['status']}",
         f"**Archivos inspeccionados:** {report['summary']['files_checked']}",
@@ -519,7 +519,7 @@ def render_markdown(report):
     if not report["issues"]:
         lines.append("No se identificaron incidencias con los controles ejecutados.")
     for item in report["issues"]:
-        lines.append(f"- **{item['severity'].upper()} · {item['code']}** — "
+        lines.append(f"- **{item['severity'].upper()} · {item['code']}**: "
                      f"{item['source']}: {item['detail']}")
     lines += ["", "## Limitaciones y condiciones de uso", "",
               "- Las tablas pueden estar muestreadas; revisar 'SAMPLED_TABLE'.",
@@ -672,7 +672,7 @@ def run(opts):
     conservation = conservation_checks.compare(conservation_rules, input_paths, opts.max_features, issues, issue)
     failed = sum(f["status"] != "ok" for f in files)
     report = {
-        "tool": "geoqa-precheck", "version": "0.1.21",
+        "tool": "geoqa-precheck", "version": "0.1.22",
         "run_utc": datetime.now(timezone.utc).isoformat(),
         "status": ("partial" if failed else
                    "completed_with_observations" if issues else "completed"),

@@ -1,5 +1,11 @@
 # Cambios de GeoQA Precheck
 
+## 0.1.22 · 2026-12-10
+
+- Los informes usan separadores simples en títulos, diagnósticos e intervalos de años.
+- La prueba de comparación de libros acepta las dos formas en que openpyxl guarda un valor cacheado vacío.
+- Añade `demo/make_demo_gif.py` para regenerar la animación del README sobre datos sintéticos.
+
 ## 0.1.21 · 2026-11-09
 
 - Extrae superficies declaradas de conservación y las contrasta con cobertura retenida y transiciones de los dominios iniciales.
@@ -102,7 +108,7 @@
 
 # Changelog
 
-## v0.1.1 — 2026-11-09
+## 0.1.1 · 2026-11-09
 - Distingue hojas Excel de estructura compleja y tablas planas.
 - Evita advertencias espurias por cabeceras multinivel o celdas de plantilla vacías.
 - Bloquea reconciliación de áreas si hay geometrías duplicadas o no poligonales en la capa.
@@ -110,7 +116,7 @@
 - Añade pruebas para plantillas, duplicados geométricos, geometrías inválidas y solapamientos.
 - 12/12 pruebas automatizadas correctas; pilotos en proyectos reales, fuentes intactas.
 
-## v0.1.0 — 2026-11-09
+## 0.1.0 · 2026-11-09
 - Primera implementación aislada de revisión GeoPackage, Shapefile, GeoJSON, GeoTIFF, CSV, XLSX.
 - Controles de estructura, CRS, geometría, áreas y metadatos.
 - Informes JSON/Markdown/CSV, umbrales explícitos, no alteración de originales.

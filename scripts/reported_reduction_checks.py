@@ -186,7 +186,7 @@ def compare(rules, input_paths, issues, issue):
                                  "reconstructed_match": reconstructed,
                                  "year_labels_match": (row["start_year"], row["end_year"]) == period})
             claim["matches"] = hits
-            label = f"{rule['source']} :: {value} ha, {period[0]}–{period[1]}"
+            label = f"{rule['source']} :: {value} ha, {period[0]}-{period[1]}"
             cited = [r for r in hits if r["stored_match"] and r["annex"].casefold() == annex.casefold()]
             if not cited:
                 issue(issues, "warning", "REPORTED_REDUCTION_NOT_STORED_IN_CITED_ANNEX", label,

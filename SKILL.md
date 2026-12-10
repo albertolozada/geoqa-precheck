@@ -31,7 +31,7 @@ La finalidad es obtener **evidencias técnicas preliminares**. Una incidencia de
 7. Entrega observaciones junto con las rutas de evidencia. La clasificación normativa queda fuera del alcance.
 8. No cambies ni reemplaces el original de `afolu-audit-reviewer` ni ningún archivo de proyecto.
 
-## Controles existentes v0.1.21
+## Controles existentes v0.1.22
 
 **Vectores:** capas en GeoPackage; CRS; geometrías nulas, vacías o inválidas; WKB duplicado; distribución de tipos; suma de áreas de polígonos válidos; área geodésica en CRS geográfico, planimétrica en proyectado; comparación con área declarada, únicamente con fuente provista; solapamientos opcionales.
 

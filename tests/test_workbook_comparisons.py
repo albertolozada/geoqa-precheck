@@ -34,8 +34,9 @@ class WorkbookComparisonTests(unittest.TestCase):
                     for name in z.namelist():
                         data = z.read(name)
                         if name == "xl/worksheets/sheet1.xml":
-                            old = b"<f>A1*2</f><v></v>"
-                            self.assertIn(old, data)
+                            # openpyxl writes the empty cached value as <v></v> or <v />, depending on version
+                            old = next((o for o in (b"<f>A1*2</f><v></v>", b"<f>A1*2</f><v />") if o in data), None)
+                            self.assertIsNotNone(old)
                             data = data.replace(old, b"<f>A1*2</f><v>" + cached + b"</v>")
                         output.writestr(name, data)
                 books.append(path)

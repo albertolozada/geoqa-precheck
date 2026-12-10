@@ -1,62 +1,113 @@
-# GeoQA Precheck — v0.1.21
+# geoqa-precheck
 
-Extensión de QA/QC preliminar para datos geoespaciales y tabulares. Se instala por separado y **no modifica** `afolu-audit-reviewer`, QGIS ni los datos de los proyectos.
+**Read-only, reproducible pre-checks of the GIS layers, Excel workbooks and PDF reports delivered for a carbon project. It flags what deserves a closer look and refuses to compare what is not comparable.**
 
-## Compatibilidad
+![GeoQA Precheck run on a synthetic project](demo/demo.gif)
 
-Python 3.10+; para datos SIG: geopandas, fiona, shapely, pyproj, rasterio; para Excel: openpyxl. CSV usa la biblioteca estándar. Las pruebas se ejecutaron con Python 3.12. No se deben actualizar bibliotecas críticas de QGIS para instalar esta skill sin evaluación específica.
+## Question
 
-## Ejemplos (PowerShell)
+Before reading a project document in detail, can the delivered files themselves tell the reviewer where to look: a layer in the wrong CRS, overlapping strata, duplicated plots, a declared area that does not match the map, a spreadsheet formula clipped to zero, a reported reduction that does not match the annex?
 
-```powershell
-python scripts\precheck.py "E:\PROYECTO\GIS" --out "C:\QA\geoqa\revision_01"
-python scripts\precheck.py "E:\PROYECTO\capa.gpkg" --manifest "references\area_manifest.example.json" --out "C:\QA\geoqa\revision_02"
+## How it works
+
+```mermaid
+flowchart LR
+    I[(Delivered files<br/>gpkg, shp, geojson, tif,<br/>csv, xlsx, pdf)] --> R[Read only<br/>with limits per file]
+    M[Manifests<br/>declared values, tolerances<br/>and their source] --> C
+    R --> C[Deterministic checks<br/>CRS, geometry, areas,<br/>formulas, periods, parameters]
+    C --> S{Comparable?}
+    S -- yes --> D[Difference against<br/>the declared value]
+    S -- no --> B[Blocked, with the reason]
+    D --> O[report.json<br/>report.md<br/>issues.csv]
+    B --> O
+```
+
+Inputs are never modified, results go to a new folder outside the inputs, and the reports hold statistics and metadata only, not rows or coordinates of individual features.
+
+## What it checks
+
+| Option | Check |
+|---|---|
+| (always) | Inventory of files, CRS, null, empty, invalid and duplicated geometries, polygon areas (geodesic for geographic CRS), table structure |
+| `--check-overlaps` | Polygons that overlap inside a layer, which would count area twice |
+| `--manifest` | Calculated vs. declared area per file and layer, with an explicit tolerance and the document it comes from |
+| `--arcgis-evidence` | GEOS validity compared with the results of ArcGIS Check Geometry for shapefiles |
+| `--formula-checks` | Constants, blanks, clipping to zero, leakage effect, monthly pro-rating and numeric literals in Excel formulas |
+| `--class-area-checks` | GIS classes reconciled with Excel cells, keeping the breakdown |
+| `--annual-rate-checks` | Identical annual rates with no annual loss listed in the map inventory |
+| `--parameter-checks` | Values, units and periods of documented parameters against their use in Excel |
+| `--soc-checks` | Soil organic carbon rebuilt from configured cohorts: carry-over, equations, factor source and unit |
+| `--workbook-comparisons` | Values, formulas and cached results compared cell by cell between two workbooks |
+| `--column-mapping-checks` | Labelled columns swapped against the rows of the model |
+| `--workbook-structure-checks` | Links to external workbooks and sheet names cited in instructions |
+| `--monitoring-period-checks` | Labels and dates against the documented monitoring period, initial baseline pro-rating and fixed zeros |
+| `--reported-reduction-checks` | Figures and years extracted from a PDF against stored and rebuilt results in the workbooks |
+| `--conservation-checks` | Declared conservation areas against retained classes and cover loss |
+
+Each manifest format is documented in [`references/`](references). Limits: `--max-features` (20,000 per layer), `--max-rows` (3,000 per sheet or CSV), `--max-sheets` (12 per workbook); a partial read is reported and never used to state a total.
+
+## Results on a synthetic project
+
+The demo runs the tool on the fictional project of [carbon-geo-mcp](https://github.com/albertolozada/carbon-geo-mcp), which has eight problems planted on purpose, with a declared total of 8,000 ha.
+
+**How well it works.**
+
+| Planted problem | Result |
+|---|---|
+| Two strata overlap by 50 ha | Found (`OVERLAPPING_POLYGONS`) |
+| Two plots share the same coordinates | Found (`DUPLICATE_GEOMETRY`) |
+| Declared area vs. map | Not compared, on purpose: the comparison is blocked until the overlap is resolved, because the sum of the strata (8,054 ha) is not the area of the project |
+| Overlap with a protected area, plots outside the strata, in the wrong stratum or near the boundary (5 problems) | Not found: checks between two layers are out of scope; [carbon-geo-mcp](https://github.com/albertolozada/carbon-geo-mcp) covers them |
+| Automated tests | 49 tests, all passing |
+
+The demo is rebuilt with `python demo/make_demo_gif.py PATH/TO/carbon-geo-mcp/data/sample`.
+
+## Limitations
+
+1. An area comparison only makes sense when both sides describe the same thing: same clipping, exclusions, years, classes, datum and units.
+2. Planar areas in unsuitable CRS, Web Mercator (EPSG:3857) above all, can be heavily distorted. A computed number is not a validated number.
+3. Overlapping polygons can be counted twice: the sum of areas is not the area of the union.
+4. A partial read is never used to state a total.
+5. A warning is a technical signal, not an audit finding or a statement of conformity with any standard.
+6. Excel formulas are not recalculated: cached values are read. Complex templates are not forced into a flat table; only their structure is recorded unless a specific check is configured.
+7. The tool and its reports are in Spanish.
+
+## Install and run
+
+Python 3.10 or later with geopandas, fiona, shapely, pyproj and rasterio for GIS data, openpyxl for Excel and PyMuPDF for PDF checks. CSV uses the standard library. Do not upgrade the libraries of a QGIS installation to run it.
+
+```bash
+python scripts/precheck.py "PROJECT/GIS" --out "QA/run_01"
+python scripts/precheck.py "PROJECT/layer.gpkg" --manifest "references/area_manifest.example.json" --out "QA/run_02"
 python -m unittest discover -s tests -v
 ```
 
-## Resultados
+Outputs: `report.json` (full structure, metrics and issues), `report.md` (readable summary with limitations) and `issues.csv` (one row per issue).
 
-- `report.json`: estructura íntegra de archivos, métricas, comparaciones y incidencias.
-- `report.md`: resumen de lectura humana con limitaciones.
-- `issues.csv`: registro de alertas para QA/QC o paneles de seguimiento.
+## Repository structure
 
-## Opciones relevantes
+```
+├── scripts/     precheck.py and one module per optional check
+├── references/  manifest formats and interpretation guide
+├── tests/       unit tests with synthetic files
+├── demo/        script that records the animation above
+├── SKILL.md     instructions to run it from an AI assistant
+└── CHANGELOG.md
+```
 
-- `--max-features` (20 000): máximo de entidades por capa. Cuando se supera, el área no representa el total y se bloquea la comparación.
-- `--max-rows` (3 000): máximo de filas por hoja/CSV, con aviso de muestreo.
-- `--max-sheets` (12): máximo de hojas de cada libro Excel.
-- `--check-overlaps`: comprueba intersecciones positivas entre polígonos (puede ser costoso y no siempre pertinente).
-- `--hash-inputs`: añade huella SHA-256 de cada archivo de entrada; aumenta tiempo de ejecución con archivos grandes.
-- `--manifest`: referencias de áreas y tolerancias explícitas por fichero/capa.
-- `--arcgis-evidence`: contrasta la validez GEOS con resultados de Check Geometry para shapefiles. Requiere Pyogrio para leer el FID real. Consulta [el formato de evidencia](references/arcgis-evidence.md).
-- `--formula-checks`: controla constantes, blancos, recorte a cero, impacto de fugas, prorrateos mensuales y literales numéricos. Consulta [el formato de reglas](references/formula-checks.md).
-- `--class-area-checks`: concilia una o más clases SIG con una o más celdas Excel y conserva el desglose. Consulta [el formato de conciliación](references/class-area-checks.md).
-- `transition_accounting` en el manifiesto SIG–Excel contrasta la asignación de una transición entre bosque y manglar. Consulta [el formato del control](references/transition-checks.md).
-- `--annual-rate-checks`: detecta tasas anuales iguales sin pérdida anual listada en el inventario del dominio. Consulta [el formato del control](references/annual-rate-checks.md).
-- `--parameter-checks`: contrasta valores, unidades y periodos documentados con usos en Excel. Consulta [el formato de parámetros](references/parameter-checks.md).
-- `--soc-checks`: reconstruye COS con cohortes configuradas y contrasta arrastre inicial, ecuaciones, fuente y unidad del factor. La lectura de metadatos del MR en PDF requiere PyMuPDF. Consulta [el formato COS](references/soc-checks.md).
-- `--workbook-comparisons`: contrasta valores, fórmulas y cachés por hoja y celda entre dos libros. Consulta [el formato de comparación](references/workbook-comparisons.md).
-- `--column-mapping-checks`: detecta inversiones entre columnas rotuladas y filas del modelo. Consulta [el formato del cotejo](references/column-mapping-checks.md).
-- `--workbook-structure-checks`: inventaría vínculos externos y comprueba nombres de hojas citados en las instrucciones. Consulta [el formato del control](references/workbook-structure-checks.md).
-- `--monitoring-period-checks`: contrasta rótulos o fechas con el periodo documentado y señala línea base inicial sin prorrateo y ceros fijos. Consulta [el formato del control](references/monitoring-period-checks.md).
-- `--reported-reduction-checks`: extrae cifras y años de un PDF y los contrasta con resultados guardados y reconstruidos en varios libros. Requiere PyMuPDF. Consulta [el formato del control](references/reported-reduction-checks.md).
-- `--conservation-checks`: contrasta superficies declaradas de conservación con clases retenidas y pérdidas de cobertura. Requiere PyMuPDF y GeoPandas. Consulta [el formato del control](references/conservation-checks.md).
-- `--out`: elige una carpeta nueva fuera de las entradas para cada ejecución.
+## Related work
 
-## Precauciones
+General patterns for data inspection and validation were adapted from the public repository [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins). The code and its rules are an independent implementation.
 
-1. La comparación de áreas requiere que las definiciones espaciales sean realmente comparables: recortes, exclusiones, años, clases, datum y unidades.
-2. Las superficies planimétricas de CRS no equivalentes y particularmente EPSG:3857 pueden distorsionarse. No asumir validez metodológica por el mero cálculo.
-3. Los polígonos solapados pueden causar doble conteo; la suma no equivale necesariamente al área de la unión.
-4. Una lectura parcial no debe utilizarse para afirmar un total.
-5. Una señal técnica **no es** una CAR/CLAR ni una evaluación de cumplimiento de Verra.
-6. Las fórmulas de Excel no se recalculan. Las plantillas complejas no se fuerzan al modelo de tabla plana: solo se registran estadísticas estructurales. Una revisión de fórmulas o de tablas internas necesita configuración específica.
-7. Por privacidad, el informe solo contiene estadísticas y metadatos, no filas completas ni coordenadas de entidades individuales.
+## Resumen en español
 
-## Implantación
+Controles previos, reproducibles y de solo lectura sobre las capas SIG, libros Excel e informes PDF de un proyecto de carbono: CRS, geometrías, áreas declaradas frente a calculadas, fórmulas, parámetros, periodos de monitoreo y reducciones reportadas. Señala qué revisar, bloquea las comparaciones que no son comparables y nunca modifica los archivos de entrada. Una señal técnica no es un hallazgo de auditoría. Los informes se generan en español.
 
-Se recomienda mantener el paquete en GeoQA_Workspace durante el piloto. No copiarlo al directorio de skills de producción sin una decisión posterior explícita.
+## Author
 
-## Procedencia de ideas
+Alberto Lozada Silva, forestry engineer and carbon project auditor.
+Portfolio: [albertolozada.github.io](https://albertolozada.github.io) · [LinkedIn](https://www.linkedin.com/in/alberto-lozada-silva/)
 
-Se han adoptado patrones generales de inspección de datos (`explore-data`), validación (`validate-data`) y revisión de código del repositorio público de Anthropic `anthropics/knowledge-work-plugins`. Este código y sus reglas de adaptación son una implementación independiente para GeoQA; no incorporan ni reemplazan las instrucciones normativas del flujo AFOLU actual.
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). Current version: 0.1.22.

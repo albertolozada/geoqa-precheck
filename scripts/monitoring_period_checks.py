@@ -77,11 +77,11 @@ def compare_block(block, ws, cached, start, end, issues, issue, label):
     elif a_kind == "year":
         result.update(period_status="year_labels_only", start_label=a, end_label=b, label_span_years=b-a)
         issue(issues, "info", "MONITORING_BLOCK_YEAR_LABELS_ONLY", location,
-              f"{a}–{b}: los rótulos anuales carecen de precisión para comprobar las fechas exactas.")
+              f"{a}-{b}: los rótulos anuales carecen de precisión para comprobar las fechas exactas.")
         if a < start.year or b > end.year:
             result["label_outside_monitoring_years"] = True
             issue(issues, "warning", "MONITORING_BLOCK_YEAR_LABEL_OUTSIDE", location,
-                  f"Los rótulos {a}–{b} se salen del intervalo de años {start.year}–{end.year}. "
+                  f"Los rótulos {a}-{b} se salen del intervalo de años {start.year}-{end.year}. "
                   "Comprueba la convención de inicio y cierre.")
     else:
         outside = a < start or b > end
@@ -89,7 +89,7 @@ def compare_block(block, ws, cached, start, end, issues, issue, label):
                       start_date=a.isoformat(), end_date=b.isoformat())
         if outside:
             issue(issues, "warning", "MONITORING_BLOCK_DATES_OUTSIDE", location,
-                  f"Fechas de la hoja {a}–{b} fuera del intervalo documentado {start}–{end}.")
+                  f"Fechas de la hoja {a}-{b} fuera del intervalo documentado {start} a {end}.")
     target = ws[block["result_cell"]]
     stored = cached[block["result_cell"]].value
     result["result_value"] = stored if numeric(stored) else None
