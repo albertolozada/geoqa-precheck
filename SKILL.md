@@ -16,7 +16,9 @@ La finalidad es obtener **evidencias técnicas preliminares**. Una incidencia de
 - Ejecutable: `scripts/precheck.py`
 - Reglas interpretativas: `references/interpretation.md`
 - Ejemplo de manifiesto de áreas: `references/area_manifest.example.json`
-- Pruebas: `tests/test_precheck.py`
+- QA espacial entre capas: `scripts/spatial_qa.py` (comprobaciones en `scripts/spatial_checks.py`, decisiones en `scripts/qa_agent.py`, informe en `scripts/pdf_report.py`)
+- Reglas de la QA espacial: `references/spatial-qa.md`
+- Pruebas: `tests/test_precheck.py`, `tests/test_spatial_qa.py`
 - Documentación: `README.md`
 
 ## Ejecución segura
@@ -31,7 +33,7 @@ La finalidad es obtener **evidencias técnicas preliminares**. Una incidencia de
 7. Entrega observaciones junto con las rutas de evidencia. La clasificación normativa queda fuera del alcance.
 8. No cambies ni reemplaces el original de `afolu-audit-reviewer` ni ningún archivo de proyecto.
 
-## Controles existentes v0.1.22
+## Controles existentes v0.2.0
 
 **Vectores:** capas en GeoPackage; CRS; geometrías nulas, vacías o inválidas; WKB duplicado; distribución de tipos; suma de áreas de polígonos válidos; área geodésica en CRS geográfico, planimétrica en proyectado; comparación con área declarada, únicamente con fuente provista; solapamientos opcionales.
 
@@ -74,6 +76,18 @@ Usa `--monitoring-period-checks` para contrastar los bloques de Excel con un int
 Usa `--reported-reduction-checks` para contrastar cifras de reducción y periodos del MR con los libros anexos. Separa resultados guardados de importes reconstruibles y conserva la referencia del anexo citado. Consulta `references/reported-reduction-checks.md`.
 
 Usa `--conservation-checks` para contrastar áreas declaradas de conservación con la cobertura retenida y las transiciones en los dominios iniciales. Consulta `references/conservation-checks.md`.
+
+## QA espacial entre capas
+
+Usa `scripts/spatial_qa.py` cuando haya que cruzar capas: límite (`--area`), estratos (`--strata` con `--stratum-field`), parcelas (`--points`) y capas de exclusión (`--other`). Ejemplo:
+
+`python scripts/spatial_qa.py --strata "estratos.gpkg" --stratum-field stratum --points "parcelas.gpkg" --other "area_protegida.gpkg" --pdf --out "RUTA_SALIDA"`
+
+1. Ejecuta primero sin `--aplicar` y revisa `hallazgos.csv` y `revision_humana.csv`.
+2. Solo con permiso del usuario añade `--aplicar`: escribe copias corregidas en `corregidas/` con las propuestas automáticas (coordenadas intercambiadas y reparaciones con `make_valid` que conservan tipo y área). Nunca sustituyas las capas originales por esas copias.
+3. No resuelvas por tu cuenta los casos de revisión humana: presenta el hallazgo, el motivo y la acción propuesta.
+4. En el PDF, los apartados [M] los completa el revisor. No los rellenes con conclusiones propias.
+5. Las salidas contienen FID y ubicaciones; trátalas con la misma confidencialidad que las entradas.
 
 ## Restricciones importantes
 

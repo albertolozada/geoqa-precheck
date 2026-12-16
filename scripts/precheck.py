@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GeoQA Precheck v0.1.22: read-only technical diagnostics, never audit determinations."""
+"""GeoQA Precheck v0.2.0: read-only technical diagnostics, never audit determinations."""
 from __future__ import annotations
 
 import argparse
@@ -672,7 +672,7 @@ def run(opts):
     conservation = conservation_checks.compare(conservation_rules, input_paths, opts.max_features, issues, issue)
     failed = sum(f["status"] != "ok" for f in files)
     report = {
-        "tool": "geoqa-precheck", "version": "0.1.22",
+        "tool": "geoqa-precheck", "version": "0.2.0",
         "run_utc": datetime.now(timezone.utc).isoformat(),
         "status": ("partial" if failed else
                    "completed_with_observations" if issues else "completed"),

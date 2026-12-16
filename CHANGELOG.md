@@ -1,5 +1,16 @@
 # Cambios de GeoQA Precheck
 
+## 0.2.0 · 2026-12-16
+
+- Añade `scripts/spatial_qa.py`, un agente de QA espacial entre capas: límite del proyecto, estratos, parcelas y capas de exclusión.
+- Cada comprobación de `scripts/spatial_checks.py` tiene la misma interfaz: recibe el contexto y devuelve una lista de hallazgos con código, gravedad, entidades, detalle y ubicación.
+- Comprobaciones nuevas: CRS ausente o en Web Mercator, geometrías vacías, inválidas o duplicadas, solapes entre polígonos, parcelas fuera del área, sobre el límite, cerca del borde, con longitud y latitud intercambiadas o en un estrato distinto del declarado, y solapes con otras capas. Validez y predicados se evalúan sobre la capa entera con shapely 2 y un índice STRtree.
+- `scripts/qa_agent.py` interpreta cada hallazgo y propone una corrección. Solo dos casos se corrigen solos, y siempre en una copia: coordenadas intercambiadas y reparaciones con `make_valid` que conservan el tipo y cambian el área menos de un 0.1 %. El resto pasa a la cola de revisión humana con su motivo.
+- `make_valid` solo informa; las copias corregidas se escriben con `--aplicar` en `corregidas/`.
+- Registro de cambios, cola de revisión, capa de ubicaciones e informe PDF con tabla de hallazgos coloreada por gravedad, mapa de ubicación y una clave que separa datos automáticos [A], texto genérico [G] y apartados a completar por el revisor [M].
+- Pruebas con datos corruptos a propósito: polígono en lazo, anillo que se toca a sí mismo, geometrías nulas y vacías, duplicados, punto sobre el límite, coordenadas intercambiadas, punto fuera y CRS ausente.
+- Añade `requirements.txt` e integración continua con Python 3.10 y 3.12.
+
 ## 0.1.22 · 2026-12-10
 
 - Los informes usan separadores simples en títulos, diagnósticos e intervalos de años.
